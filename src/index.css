@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Space+Grotesk:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #FEF3C7; /* Soft Yellow */
+  --color-secondary: #E0E7FF; /* Soft Lavender */
+  --color-accent-blue: #D1FAE5; /* Soft Mint */
+  --color-accent-pink: #FEE2E2; /* Soft Coral */
+  --color-bg-retro: #FDFCF8; /* Light Cream */
+  --color-ink: #2D3748; /* Soft Dark Gray */
+  --color-brand: #7C5CFF; /* Friendly Purple */
+  
+  --font-serif: "Fraunces", serif;
+  --font-sans: "Space Grotesk", sans-serif;
+}
+
+body {
+  background-color: var(--color-bg-retro);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-serif);
+  font-weight: 900;
+}
+
+/* Neo-Retro Flat Styles */
+.retro-card {
+  background: white;
+  border: 3px solid var(--color-ink);
+  border-radius: 32px;
+}
+
+.retro-button {
+  border: 3px solid var(--color-ink);
+  border-radius: 9999px;
+  transition: transform 0.1s ease;
+}
+
+.retro-button:active {
+  transform: scale(0.96);
+}
+
+.retro-input {
+  border: 3px solid var(--color-ink);
+  border-radius: 24px;
+  background: white;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
