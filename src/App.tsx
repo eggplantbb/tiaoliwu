@@ -6,7 +6,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  ChevronRight, 
   ChevronLeft, 
   Sparkles, 
   RefreshCw,
@@ -27,116 +26,37 @@ const PLACEHOLDERS = [
   "TA最近有什么值得庆祝的小事吗？"
 ];
 
-// Flat Vector Character Component - Updated from Image
-const BlobCharacter = ({ className = "", mood = "happy" }) => (
+// Simple Blob Character - Pure Color Fill
+const BlobCharacter = ({ className = "", color = "#BA68C8" }) => (
   <div className={`relative flex items-center justify-center ${className}`}>
     <motion.div 
       animate={{ 
-        y: [0, -8, 0],
-        scale: mood === 'thinking' || mood === 'notetaking' ? [1, 1.02, 1] : 1
+        y: [0, -10, 0],
+        scale: [1, 1.05, 1]
       }}
       transition={{ 
-        duration: 4, 
+        duration: 5, 
         repeat: Infinity, 
         ease: "easeInOut" 
       }}
-      className="relative w-40 h-40"
+      className="relative w-64 h-64"
     >
-      <svg viewBox="0 0 240 240" className="w-full h-full">
-        {/* Shadow */}
-        <ellipse cx="120" cy="215" rx="60" ry="12" fill="#1A1A1A" fillOpacity="0.08" />
-
-        {/* Outer Body (Purple) */}
+      <svg viewBox="0 0 240 240" className="w-full h-full drop-shadow-sm">
         <path
-          d="M60,100 C60,60 180,60 180,100 C180,140 190,180 160,200 C130,220 110,220 80,200 C50,180 60,140 60,100 Z"
-          fill="#B2A1FF"
-          stroke="#1A1A1A"
-          strokeWidth="4"
+          d="M60,100 C60,40 180,40 180,100 C180,160 200,200 160,220 C120,240 120,240 80,220 C40,200 60,160 60,100 Z"
+          fill={color}
         />
-
-        {/* Inner Belly/Face (Cream) */}
-        <path
-          d="M85,110 C85,85 155,85 155,110 C155,135 160,175 140,190 C120,205 120,205 100,190 C80,175 85,135 85,110 Z"
-          fill="#FFF9E5"
-        />
-
-        {/* Arms */}
-        <path d="M65,140 C50,145 45,170 60,180" fill="#B2A1FF" stroke="#1A1A1A" strokeWidth="4" strokeLinecap="round" />
-        <path d="M175,140 C190,145 195,170 180,180" fill="#B2A1FF" stroke="#1A1A1A" strokeWidth="4" strokeLinecap="round" />
-
-        {/* Notebook and Pen for Notetaking mood */}
-        {mood === 'notetaking' && (
-          <g transform="translate(160, 140) rotate(10)">
-            {/* Notebook */}
-            <rect x="-20" y="-25" width="40" height="50" rx="4" fill="white" stroke="#1A1A1A" strokeWidth="3" />
-            <line x1="-12" y1="-15" x2="12" y2="-15" stroke="#1A1A1A" strokeWidth="2" />
-            <line x1="-12" y1="-5" x2="12" y2="-5" stroke="#1A1A1A" strokeWidth="2" />
-            <line x1="-12" y1="5" x2="12" y2="5" stroke="#1A1A1A" strokeWidth="2" />
-            <line x1="-12" y1="15" x2="12" y2="15" stroke="#1A1A1A" strokeWidth="2" />
-            
-            {/* Pen */}
-            <motion.g
-              animate={{ x: [0, 5, 0], y: [0, 5, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-            >
-              <rect x="15" y="-10" width="6" height="25" rx="2" fill="#FF6B6B" stroke="#1A1A1A" strokeWidth="2" />
-            </motion.g>
-          </g>
-        )}
-
-        {/* Legs */}
-        <path d="M95,205 C95,225 115,225 115,205" fill="#FFF9E5" stroke="#1A1A1A" strokeWidth="4" strokeLinecap="round" />
-        <path d="M145,205 C145,225 125,225 125,205" fill="#FFF9E5" stroke="#1A1A1A" strokeWidth="4" strokeLinecap="round" />
-
-        {/* Face Group */}
-        <g transform="translate(120, 135)">
-          {/* Eyes */}
-          <g className={mood === 'thinking' || mood === 'notetaking' ? 'animate-pulse' : ''}>
-            <circle cx="-18" cy="0" r="4.5" fill="#1A1A1A" />
-            <circle cx="18" cy="0" r="4.5" fill="#1A1A1A" />
-          </g>
-          
-          {/* Smile */}
+        {/* Simple Face */}
+        <g transform="translate(120, 130)">
+          <circle cx="-25" cy="0" r="6" fill="#000" />
+          <circle cx="25" cy="0" r="6" fill="#000" />
           <path
-            d={mood === 'thinking' || mood === 'notetaking' ? "M-6,8 Q0,8 6,8" : "M-8,8 Q0,14 8,8"}
+            d="M-15,25 Q0,40 15,25"
             fill="none"
-            stroke="#1A1A1A"
-            strokeWidth="3"
+            stroke="#000"
+            strokeWidth="5"
             strokeLinecap="round"
           />
-
-          {/* Blush */}
-          <ellipse cx="-35" cy="5" rx="10" ry="5" fill="#FFB6C1" fillOpacity="0.6" />
-          <ellipse cx="35" cy="5" rx="10" ry="5" fill="#FFB6C1" fillOpacity="0.6" />
-        </g>
-
-        {/* Bow on Head */}
-        <g transform="translate(120, 75)">
-          {/* Antenna with Star */}
-          <path d="M0,0 Q5,-25 15,-35" fill="none" stroke="#1A1A1A" strokeWidth="3" strokeLinecap="round" />
-          <path d="M15,-35 L12,-42 L18,-38 L24,-42 L21,-35 L24,-28 L18,-32 L12,-28 Z" fill="#FFD200" stroke="#1A1A1A" strokeWidth="2" />
-          
-          <motion.g
-            animate={{ rotate: [-3, 3, -3] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          >
-            {/* Left Loop */}
-            <path d="M0,0 C-35,-30 -45,15 -5,5" fill="#FFF9E5" stroke="#1A1A1A" strokeWidth="4" strokeLinejoin="round" />
-            {/* Right Loop */}
-            <path d="M0,0 C35,-30 45,15 5,5" fill="#FFF9E5" stroke="#1A1A1A" strokeWidth="4" strokeLinejoin="round" />
-            {/* Center Knot */}
-            <rect x="-6" y="-6" width="12" height="12" rx="4" fill="#FFF9E5" stroke="#1A1A1A" strokeWidth="4" />
-            {/* Ribbon Ends */}
-            <path d="M-10,5 L-25,25 L-15,25 L-5,10" fill="#FFF9E5" stroke="#1A1A1A" strokeWidth="4" />
-            <path d="M10,5 L25,25 L15,25 L5,10" fill="#FFF9E5" stroke="#1A1A1A" strokeWidth="4" />
-          </motion.g>
-        </g>
-
-        {/* Heart Tag in Hand */}
-        <g transform="translate(185, 175) rotate(15)">
-          <rect x="-12" y="-18" width="24" height="36" rx="6" fill="#FF6B6B" stroke="#1A1A1A" strokeWidth="3" />
-          <path d="M0,-5 Q-5,-10 -5,-5 Q-5,0 0,5 Q5,0 5,-5 Q5,-10 0,-5" fill="white" />
-          <circle cx="0" cy="-12" r="2" fill="#1A1A1A" />
         </g>
       </svg>
     </motion.div>
@@ -214,36 +134,46 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="flex flex-col items-center justify-between min-h-screen pt-20 pb-12 px-8 bg-primary"
+            className="flex flex-col min-h-screen bg-bg-retro"
           >
-            <div className="text-center">
-              <h1 className="text-6xl text-white mb-4 leading-tight">Gift<br />Genius</h1>
-              <p className="text-white/90 text-lg font-medium">找到给TA的惊喜</p>
+            <div className="flex-1 flex flex-col items-center justify-center px-8 relative bg-[#004D40] rounded-b-[48px] border-b-1.5 border-ink">
+              <div className="absolute top-12 left-8">
+                 <div className="bg-[#C5E1A5] px-4 py-2 rounded-full font-bold text-[#004D40] rotate-[-5deg] text-xl">yo!</div>
+              </div>
+              <div className="absolute top-12 right-8">
+                 <div className="bg-[#64B5F6] px-6 py-3 rounded-full font-bold text-white rotate-[5deg] text-2xl">let's go!</div>
+              </div>
+
+              <div className="text-center mt-20 mb-8 z-10">
+                <h1 className="text-5xl font-black text-white mb-2 tracking-tight">Gift Genius</h1>
+                <p className="text-xl font-bold text-[#C5E1A5]">发现给TA的惊喜</p>
+              </div>
+
+              <BlobCharacter color="#F48FB1" />
             </div>
             
-            <BlobCharacter className="scale-150" />
-
-            <button 
-              onClick={handleNext}
-              className="w-full max-w-xs bg-white text-ink retro-button py-5 text-xl font-bold flex items-center justify-center"
-            >
-              开始挑选
-            </button>
+            <div className="p-8">
+              <button 
+                onClick={handleNext}
+                className="main-button text-2xl py-6"
+              >
+                开始挑选
+              </button>
+            </div>
           </motion.div>
         );
 
       case 'gender':
         return (
-          <StepContainer title="TA的性别" onBack={handleBack} color="bg-accent-pink">
-            <div className="grid grid-cols-1 gap-4">
+          <StepContainer title="TA的性别是？" onBack={handleBack}>
+            <div className="flex flex-col gap-3">
               {GENDERS.map(g => (
-                <div key={g}>
-                  <SelectionCard 
-                    label={g} 
-                    selected={gender === g} 
-                    onClick={() => { setGender(g); setTimeout(handleNext, 300); }} 
-                  />
-                </div>
+                <SelectionCard 
+                  key={g}
+                  label={g} 
+                  selected={gender === g} 
+                  onClick={() => { setGender(g); setTimeout(handleNext, 300); }} 
+                />
               ))}
             </div>
           </StepContainer>
@@ -251,16 +181,15 @@ export default function App() {
 
       case 'relationship':
         return (
-          <StepContainer title="你们的关系" onBack={handleBack} color="bg-accent-blue">
-            <div className="grid grid-cols-2 gap-4">
+          <StepContainer title="你们的关系是？" onBack={handleBack}>
+            <div className="flex flex-col gap-3">
               {RELATIONSHIPS.map(r => (
-                <div key={r}>
-                  <SelectionCard 
-                    label={r} 
-                    selected={relationship === r} 
-                    onClick={() => { setRelationship(r); setTimeout(handleNext, 300); }} 
-                  />
-                </div>
+                <SelectionCard 
+                  key={r}
+                  label={r} 
+                  selected={relationship === r} 
+                  onClick={() => { setRelationship(r); setTimeout(handleNext, 300); }} 
+                />
               ))}
             </div>
           </StepContainer>
@@ -268,10 +197,10 @@ export default function App() {
 
       case 'budget':
         return (
-          <StepContainer title="预算区间" onBack={handleBack} color="bg-primary">
-            <div className="retro-card p-6 mb-6">
-              <div className="text-center mb-6">
-                <span className="text-5xl font-black text-ink">¥{budget}</span>
+          <StepContainer title="预算区间" onBack={handleBack}>
+            <div className="bg-white border-1.5 border-ink rounded-2xl p-8 mb-8">
+              <div className="text-center mb-8">
+                <span className="text-6xl font-black">¥{budget}</span>
               </div>
               <input 
                 type="range" 
@@ -280,16 +209,16 @@ export default function App() {
                 step="50"
                 value={budget} 
                 onChange={(e) => setBudget(Number(e.target.value))}
-                className="w-full h-3 bg-ink/10 rounded-full appearance-none cursor-pointer accent-ink"
+                className="w-full h-2 bg-gray-200 rounded-full appearance-none cursor-pointer accent-black"
               />
-              <div className="flex justify-between mt-4 text-sm font-bold text-ink/40">
+              <div className="flex justify-between mt-4 text-sm font-bold opacity-40">
                 <span>¥100</span>
                 <span>¥2000</span>
               </div>
             </div>
             <button 
               onClick={handleNext}
-              className="w-full bg-ink text-white retro-button py-5 text-xl font-bold"
+              className="main-button"
             >
               下一步
             </button>
@@ -298,53 +227,47 @@ export default function App() {
 
       case 'tags':
         return (
-          <StepContainer title="性格与兴趣" onBack={handleBack} color="bg-secondary">
-            <div className="flex flex-wrap gap-2 mb-6">
+          <StepContainer title="TA的性格与兴趣" onBack={handleBack}>
+            <div className="flex flex-wrap gap-3 mb-8">
               {TAGS.map(t => (
-                <button
-                  key={t}
-                  onClick={() => toggleTag(t)}
-                  className={`px-4 py-2 border-3 border-ink rounded-xl text-sm font-bold transition-all ${
-                    selectedTags.includes(t) 
-                    ? 'bg-ink text-white' 
-                    : 'bg-white text-ink'
-                  }`}
-                >
-                  {t}
-                </button>
+                <div key={t} className="flex-grow-0">
+                  <SelectionCard
+                    label={t}
+                    selected={selectedTags.includes(t)}
+                    onClick={() => toggleTag(t)}
+                  />
+                </div>
               ))}
             </div>
-            <button 
-              onClick={handleNext}
-              disabled={selectedTags.length === 0}
-              className={`w-full py-5 text-xl font-bold retro-button transition-all ${
-                selectedTags.length > 0 
-                ? 'bg-ink text-white' 
-                : 'bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed'
-              }`}
-            >
-              下一步
-            </button>
+            <div className="sticky bottom-0 pb-4 bg-bg-retro">
+              <button 
+                onClick={handleNext}
+                disabled={selectedTags.length === 0}
+                className="main-button"
+              >
+                下一步
+              </button>
+            </div>
           </StepContainer>
         );
 
       case 'details':
         return (
-          <StepContainer title="更多细节" onBack={handleBack} color="bg-accent-pink">
-            <div className="retro-card p-4 mb-6">
+          <StepContainer title="更多细节" onBack={handleBack}>
+            <div className="bg-white border-1.5 border-ink rounded-2xl p-6 mb-8">
               <textarea
                 value={details}
                 onChange={(e) => setDetails(e.target.value.slice(0, 100))}
-                className="w-full h-28 resize-none border-none focus:ring-0 outline-none text-lg font-medium text-ink placeholder-ink/20"
+                className="w-full h-32 resize-none border-none focus:ring-0 outline-none text-xl font-medium placeholder-gray-300"
                 placeholder={PLACEHOLDERS[placeholderIndex]}
               />
-              <div className="text-right text-sm font-bold text-ink/20 mt-2">
+              <div className="text-right text-sm font-bold opacity-20 mt-2">
                 {details.length}/100
               </div>
             </div>
             <button 
               onClick={handleSubmit}
-              className="w-full bg-ink text-white retro-button py-5 text-xl font-bold flex items-center justify-center gap-3"
+              className="main-button flex items-center justify-center gap-3"
             >
               找礼物 <Sparkles className="w-6 h-6" />
             </button>
@@ -353,18 +276,18 @@ export default function App() {
 
       case 'loading':
         return (
-          <div className="flex flex-col items-center justify-center min-h-screen text-center px-8 bg-primary">
-            <BlobCharacter mood="thinking" className="scale-150 mb-12" />
-            <h2 className="text-3xl font-black text-ink mb-4">正在翻找礼物库...</h2>
+          <div className="flex flex-col items-center justify-center min-h-screen text-center px-8 bg-bg-retro">
+            <BlobCharacter color="#CE93D8" className="mb-12" />
+            <h2 className="text-3xl font-black mb-4">正在为您挑选...</h2>
           </div>
         );
 
       case 'results':
         return (
-          <div className="min-h-screen bg-bg-retro px-6 py-12">
-            <div className="flex items-center justify-between mb-10">
-              <h2 className="text-4xl font-black text-ink">为您挑选</h2>
-              <button onClick={reset} className="bg-ink text-white p-3 rounded-full retro-button">
+          <div className="min-h-screen bg-bg-retro px-8 py-16">
+            <div className="flex items-center justify-between mb-12">
+              <h2 className="text-4xl font-black">为您挑选</h2>
+              <button onClick={reset} className="back-button">
                 <RefreshCw className="w-6 h-6" />
               </button>
             </div>
@@ -375,21 +298,32 @@ export default function App() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className="retro-card p-8"
+                  className="bg-white border-1.5 border-ink rounded-2xl p-8"
                 >
-                  <div className="mb-4">
-                    <h3 className="text-2xl font-black text-ink leading-tight mb-1">{gift.name}</h3>
-                    <span className="text-secondary text-xl font-black">¥{gift.price.replace(/RMB/gi, '')}</span>
+                  <div className="mb-6">
+                    <h3 className="text-2xl font-black mb-1">Top {i + 1}：{gift.name}</h3>
+                    <span className="text-accent-blue text-xl font-black">¥{gift.price.replace(/RMB/gi, '')}</span>
                   </div>
-                  <p className="text-base text-ink/70 font-medium leading-relaxed">
-                    {gift.reason}
-                  </p>
+                  <div className="space-y-4">
+                    <div>
+                      <p className="text-sm font-bold opacity-40 uppercase tracking-wider mb-1">匹配逻辑</p>
+                      <p className="text-lg text-gray-700 font-medium leading-relaxed">
+                        {gift.matchingLogic}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold opacity-40 uppercase tracking-wider mb-1">推荐理由</p>
+                      <p className="text-lg text-gray-700 font-medium leading-relaxed">
+                        {gift.recommendationReason}
+                      </p>
+                    </div>
+                  </div>
                 </motion.div>
               ))}
             </div>
             <button 
               onClick={reset}
-              className="w-full mt-12 bg-secondary text-white retro-button py-5 text-xl font-bold"
+              className="main-button mt-12"
             >
               重新挑选
             </button>
@@ -399,7 +333,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen selection:bg-primary/30">
+    <div className="min-h-screen">
       <AnimatePresence mode="wait">
         {renderStep()}
       </AnimatePresence>
@@ -407,38 +341,46 @@ export default function App() {
   );
 }
 
-function StepContainer({ title, children, onBack, color }: { title: string, children: React.ReactNode, onBack: () => void, color: string }) {
+function StepContainer({ title, children, onBack }: { title: string, children: React.ReactNode, onBack: () => void }) {
   return (
     <motion.div 
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      className={`min-h-screen flex flex-col ${color}`}
+      className="min-h-screen flex flex-col bg-bg-retro px-8 pt-12 pb-8"
     >
-      <div className="px-8 pt-12 pb-8 flex items-center justify-between">
-        <button onClick={onBack} className="bg-white border-3 border-ink p-3 rounded-full retro-button">
+      <div className="flex items-center justify-between mb-10">
+        <button onClick={onBack} className="back-button">
           <ChevronLeft className="w-6 h-6" />
         </button>
-        <BlobCharacter mood="notetaking" className="scale-110" />
+        <div className="w-16 h-16">
+          <svg viewBox="0 0 240 240" className="w-full h-full">
+            <path
+              d="M60,100 C60,40 180,40 180,100 C180,160 200,200 160,220 C120,240 120,240 80,220 C40,200 60,160 60,100 Z"
+              fill="#F48FB1"
+            />
+            <g transform="translate(120, 130)">
+              <circle cx="-25" cy="0" r="8" fill="#000" />
+              <circle cx="25" cy="0" r="8" fill="#000" />
+              <path d="M-15,25 Q0,40 15,25" fill="none" stroke="#000" strokeWidth="6" strokeLinecap="round" />
+            </g>
+          </svg>
+        </div>
       </div>
       
-      <div className="flex-1 bg-bg-retro border-t-4 border-ink rounded-t-[40px] px-8 pt-8 pb-8">
-        <h2 className="text-3xl font-black text-ink mb-6 tracking-tight text-center">{title}</h2>
+      <div className="flex-1 overflow-y-auto">
+        <h2 className="text-4xl font-black mb-10 leading-tight text-left max-w-[280px]">{title}</h2>
         {children}
       </div>
     </motion.div>
   );
 }
 
-function SelectionCard({ label, selected, onClick }: { label: string, selected: boolean, onClick: () => void }) {
+function SelectionCard({ label, selected, onClick }: { label: string, selected: boolean, onClick: () => void, key?: string | number }) {
   return (
     <button
       onClick={onClick}
-      className={`w-full py-4 rounded-[24px] border-3 border-ink text-xl font-black transition-all active:scale-95 ${
-        selected 
-        ? 'bg-ink text-white' 
-        : 'bg-white text-ink'
-      }`}
+      className={`selection-button ${selected ? 'selected' : ''} w-full`}
     >
       {label}
     </button>
