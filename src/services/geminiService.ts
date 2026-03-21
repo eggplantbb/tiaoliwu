@@ -1,7 +1,5 @@
 import { GoogleGenAI, Type } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
-
 export interface GiftRecommendation {
   name: string;
   price: string;
@@ -45,6 +43,9 @@ export async function generateGiftRecommendations(profile: {
     if (!apiKey || apiKey === '') {
       throw new Error("API Key 未配置。请在 Netlify 中设置 VITE_GEMINI_API_KEY 环境变量并重新部署。");
     }
+    
+    // 延迟初始化，确保获取到最新的 apiKey
+    const ai = new GoogleGenAI({ apiKey });
     
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",
