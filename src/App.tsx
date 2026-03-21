@@ -63,6 +63,37 @@ const BlobCharacter = ({ className = "", color = "#BA68C8" }) => (
   </div>
 );
 
+function RankBadge({ rank }: { rank: number }) {
+  const colors = [
+    { bg: '#FFD54F', text: '#000' }, // Top 1: Gold
+    { bg: '#E0E0E0', text: '#000' }, // Top 2: Silver
+    { bg: '#FFAB91', text: '#000' }, // Top 3: Bronze
+  ];
+  const { bg } = colors[rank - 1] || colors[0];
+
+  return (
+    <div className="absolute -top-4 -left-4 z-20 w-12 h-14 drop-shadow-md">
+      <svg viewBox="0 0 100 115" className="w-full h-full">
+        <path
+          d="M50 0 L93.3 25 L93.3 75 L50 100 L6.7 75 L6.7 25 Z"
+          fill={bg}
+          stroke="black"
+          strokeWidth="6"
+        />
+        <text
+          x="50"
+          y="65"
+          textAnchor="middle"
+          className="text-4xl font-black fill-black"
+          style={{ fontFamily: 'var(--font-serif)' }}
+        >
+          {rank}
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 export default function App() {
   const [step, setStep] = useState<Step>('welcome');
   const [gender, setGender] = useState('');
@@ -72,6 +103,7 @@ export default function App() {
   const [details, setDetails] = useState('');
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [recommendations, setRecommendations] = useState<GiftRecommendation[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -95,7 +127,10 @@ export default function App() {
     else if (step === 'budget') setStep('relationship');
     else if (step === 'tags') setStep('budget');
     else if (step === 'details') setStep('tags');
-    else if (step === 'results') setStep('welcome');
+    else if (step === 'results') {
+      setStep('welcome');
+      setError(null);
+    }
   };
 
   const toggleTag = (tag: string) => {
@@ -106,15 +141,24 @@ export default function App() {
 
   const handleSubmit = async () => {
     setStep('loading');
-    const results = await generateGiftRecommendations({
-      gender,
-      relationship,
-      budget,
-      tags: selectedTags,
-      details
-    });
-    setRecommendations(results);
-    setStep('results');
+    setError(null);
+    try {
+      const results = await generateGiftRecommendations({
+        gender,
+        relationship,
+        budget,
+        tags: selectedTags,
+        details
+      });
+      if (results.length === 0) {
+        throw new Error("未能生成推荐结果，请检查网络或 API 配置。");
+      }
+      setRecommendations(results);
+      setStep('results');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "发生未知错误");
+      setStep('results');
+    }
   };
 
   const reset = () => {
@@ -123,6 +167,7 @@ export default function App() {
     setBudget(500);
     setSelectedTags([]);
     setDetails('');
+    setError(null);
     setStep('welcome');
   };
 
@@ -278,7 +323,7 @@ export default function App() {
         return (
           <div className="flex flex-col items-center justify-center min-h-screen text-center px-8 bg-bg-retro">
             <BlobCharacter color="#CE93D8" className="mb-12" />
-            <h2 className="text-3xl font-black mb-4">正在为您挑选...</h2>
+            <h2 className="text-3xl font-black mb-4">我想想什么适合TA...</h2>
           </div>
         );
 
@@ -287,40 +332,55 @@ export default function App() {
           <div className="min-h-screen bg-bg-retro px-8 py-16">
             <div className="flex items-center justify-between mb-12">
               <h2 className="text-4xl font-black">为您挑选</h2>
-              <button onClick={reset} className="back-button">
+              <button onClick={handleSubmit} className="back-button">
                 <RefreshCw className="w-6 h-6" />
               </button>
             </div>
-            <div className="space-y-6">
-              {recommendations.map((gift, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                  className="bg-white border-1.5 border-ink rounded-2xl p-8"
+
+            {error ? (
+              <div className="bg-white border-1.5 border-ink rounded-2xl p-8 text-center">
+                <p className="text-xl font-bold text-red-500 mb-4">哎呀，出错了</p>
+                <p className="text-gray-600 mb-6">{error}</p>
+                <button 
+                  onClick={handleSubmit}
+                  className="main-button"
                 >
-                  <div className="mb-6">
-                    <h3 className="text-2xl font-black mb-1">Top {i + 1}：{gift.name}</h3>
-                    <span className="text-accent-blue text-xl font-black">¥{gift.price.replace(/RMB/gi, '')}</span>
-                  </div>
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-sm font-bold opacity-40 uppercase tracking-wider mb-1">匹配逻辑</p>
-                      <p className="text-lg text-gray-700 font-medium leading-relaxed">
-                        {gift.matchingLogic}
-                      </p>
+                  重试一次
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {recommendations.map((gift, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                    className="bg-white border-1.5 border-ink rounded-2xl p-8 relative"
+                  >
+                    <RankBadge rank={i + 1} />
+                    <div className="mb-6">
+                      <h3 className="text-2xl font-black mb-1">{gift.name}</h3>
+                      <span className="text-accent-blue text-xl font-black">¥{gift.price.replace(/RMB/gi, '')}</span>
                     </div>
-                    <div>
-                      <p className="text-sm font-bold opacity-40 uppercase tracking-wider mb-1">推荐理由</p>
-                      <p className="text-lg text-gray-700 font-medium leading-relaxed">
-                        {gift.recommendationReason}
-                      </p>
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-sm font-bold opacity-40 uppercase tracking-wider mb-1">匹配逻辑</p>
+                        <p className="text-lg text-gray-700 font-medium leading-relaxed">
+                          {gift.matchingLogic}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold opacity-40 uppercase tracking-wider mb-1">推荐理由</p>
+                        <p className="text-lg text-gray-700 font-medium leading-relaxed">
+                          {gift.recommendationReason}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+                  </motion.div>
+                ))}
+              </div>
+            )}
             <button 
               onClick={reset}
               className="main-button mt-12"

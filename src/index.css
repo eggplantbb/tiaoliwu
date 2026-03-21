@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800;9..144,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800;9..144,900&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -10,7 +10,7 @@
   --color-bg-retro: #F5F2ED; /* Pale Yellow/Cream Background */
   --color-ink: #000000; /* Pure Black */
   
-  --font-serif: "Fraunces", serif;
+  --font-serif: "Noto Serif SC", "Fraunces", serif;
 }
 
 body {

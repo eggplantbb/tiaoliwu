@@ -41,6 +41,9 @@ export async function generateGiftRecommendations(profile: {
   `;
 
   try {
+    if (!process.env.GEMINI_API_KEY) {
+      throw new Error("Missing GEMINI_API_KEY. Please set it in your environment variables.");
+    }
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",
       contents: prompt,
