@@ -41,9 +41,11 @@ export async function generateGiftRecommendations(profile: {
   `;
 
   try {
-    if (!process.env.GEMINI_API_KEY) {
-      throw new Error("Missing GEMINI_API_KEY. Please set it in your environment variables.");
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey || apiKey === '') {
+      throw new Error("API Key 未配置。请在 Netlify 中设置 VITE_GEMINI_API_KEY 环境变量并重新部署。");
     }
+    
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",
       contents: prompt,
@@ -66,10 +68,11 @@ export async function generateGiftRecommendations(profile: {
     });
 
     const text = response.text;
-    if (!text) return [];
+    if (!text) throw new Error("AI 返回了空结果，请重试。");
     return JSON.parse(text);
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error generating recommendations:", error);
-    return [];
+    const errorMessage = error?.message || "未知错误";
+    throw new Error(`AI 服务调用失败: ${errorMessage}`);
   }
 }
